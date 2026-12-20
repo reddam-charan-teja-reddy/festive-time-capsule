@@ -1,0 +1,43 @@
+{
+  "name": "festive-time-capsule",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "infra"
+  ],
+  "scripts": {
+    "build:shared": "tsc -b packages/shared",
+    "build:api": "npm --workspace=@festive/api run build",
+    "build:worker": "npm --workspace=@festive/worker run build",
+    "build:web": "npm --workspace=@festive/web run build",
+    "build:all": "npm run build:shared && npm run build:api && npm run build:worker && npm run build:web && npm run package:api",
+    "package:api": "node scripts/package-api.mjs",
+    "cdk:synth": "npm --workspace=@festive/infra run synth",
+    "typecheck": "tsc -b packages/shared && tsc -p tsconfig.typecheck.json && tsc --noEmit -p apps/api/tsconfig.json && npm --workspace=@festive/worker run typecheck && npm --workspace=@festive/infra run typecheck && npm --workspace=@festive/web run typecheck",
+    "test": "vitest run",
+    "test:shared": "vitest run --project shared",
+    "test:e2e": "playwright test",
+    "bootstrap:local": "tsx scripts/bootstrap-local.ts",
+    "seed:local": "tsx scripts/seed-sample.ts"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@playwright/test": "^1.66.1",
+    "@types/adm-zip": "^0.6.0",
+    "@types/archiver": "^8.0.0",
+    "@types/node": "^24.19.5",
+    "adm-zip": "^0.6.1",
+    "archiver": "^8.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

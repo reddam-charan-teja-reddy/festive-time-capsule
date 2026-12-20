@@ -1,0 +1,22 @@
+{
+  "name": "@festive/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/handler.mjs --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-kms": "^3.1194.0",
+    "@aws-sdk/client-scheduler": "^3.1194.0",
+    "@aws-sdk/client-ses": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@festive/shared": "*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
