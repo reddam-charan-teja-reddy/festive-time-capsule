@@ -26,6 +26,8 @@ A zero-login, server-side time-locked group memory capsule built for the **WeMak
 
 ## Architecture & AWS Stack (`ap-southeast-2`, Free Plan)
 
+![Winter Jubilee — Festive Time Capsule Architecture](docs/assets/architecture-diagram.png)
+
 - **AWS Lambda Web Functions (`AWS::Lambda::WebFunction`, `nodejs24.x`):** Hosts the NestJS + Express API, SSE (`/api/capsules/:id/events`), Helmet security headers (`HSTS`, `DENY`, `nosniff`, strict CSP), and the bundled React + Vite SPA (`public/`) over HTTPS in `ApplicationManaged` mode (an optional `ENABLE_CLOUDFRONT=true` path with OAC + CloudFront Function is also included in CDK).
 - **AWS Lambda (`WorkerFn`, `nodejs24.x`, `arm64`) + Amazon EventBridge Scheduler:** One-shot `at(...)` schedules trigger server-side `SEAL`, `SEALING_FINALIZE`, and `UNLOCK` transitions, backed by an Amazon SQS Dead-Letter Queue (`WorkerDlq`) and Amazon CloudWatch Logs.
 - **Amazon DynamoDB (`FestiveCapsulesTable`):** Single-table design (`PK`/`SK`, `PAY_PER_REQUEST`, DynamoDB `TTL`) using `TransactWriteItems` and conditional expressions for atomic room codes, 2 GB capsule storage ceilings, 5-attempt lockout windows, and race-free state transitions.
