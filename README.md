@@ -4,6 +4,7 @@ A zero-login, server-side time-locked group memory capsule built for the **WeMak
 
 - **Live Deployed App (`ap-southeast-2`):** https://t4w6bvkhwzbqskqf.phs.lambda-web.ap-southeast-2.on.aws
 - **Instant Sample Capsule (Read-Only):** https://t4w6bvkhwzbqskqf.phs.lambda-web.ap-southeast-2.on.aws/c/sample-winter-hearth-2026 (Room Code: `SMPL26`, Demo PIN: `1234`)
+- **Demo Video (< 3 min):** https://youtu.be/ZhUk_UKBpAQ?si=_bLSJWER1eOXBIpM
 - **Detailed LLDs:** [`docs/lld/00_INDEX_AND_PHASES.md`](docs/lld/00_INDEX_AND_PHASES.md)
 
 ---

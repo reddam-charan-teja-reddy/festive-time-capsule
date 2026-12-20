@@ -1,6 +1,7 @@
 # Next-Year Festive Time Capsule — Finalized Demo Video Plan (`2:51.83`)
 
 **Event:** WeMakeDevs × AWS Bharat Builds Tour — Event 03: **Winter Hacks**  
+**Published YouTube Link:** https://youtu.be/ZhUk_UKBpAQ?si=_bLSJWER1eOXBIpM  
 **Submission Requirement:** Published or Unlisted YouTube video, **strictly under 3 minutes (`<= 3:00`)**, covering:
 1. **About the project**
 2. **Tech stack and architecture**

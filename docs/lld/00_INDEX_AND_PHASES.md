@@ -99,3 +99,14 @@ flowchart LR
 | **Phase 1B: Worker & AWS CDK Infra** | Parallelizable | Worker tests + CDK assertion tests first -> `apps/worker` (`SEAL`/`SEALING_FINALIZE`/`UNLOCK` + SES sandbox isolation) + `infra/` (`CapsuleStack` in `ap-southeast-2`) + `scripts/package-api.mjs`. | Worker integration tests pass locally; `cdk synth` clean (`ap-southeast-2` only, no `us-east-1` stack, KMS `Decrypt` + `GenerateDataKey*`, S3 CORS `ETag`, `WebFunction` bare name); `package-api.mjs` produces valid `<512 MB` ZIP with root `index.js` + `@aws-sdk/*` + zero native x64 binaries. |
 | **Phase 3: `ap-southeast-2` Deploy & Cloud Smoke** | Linear | `cdk bootstrap` (if needed) -> `cdk deploy` -> run `seed-sample.ts` (uploads to `media/sample-festive-2026/...`) -> verify live `AppUrl` (`WebFunctionEndpoint` by default on Free Plan, or CloudFront when `ENABLE_CLOUDFRONT=true`), curl security checks, 60s EventBridge Scheduler CloudWatch canary, SES verified email test. | Live `/api/health` 200; direct S3 returns `403` (and direct Lambda URL returns `403` when CloudFront OAC is enabled); live 60s EventBridge Worker fires & unlocks; `ETag` CORS multipart upload verified on real S3. |
 | **Phase 4: Polish & Hackathon Submission** | Linear | Mobile/WhatsApp banner & audio/video smoke check, cold-user usability test, record `< 3:00` demo video, verify README + Builder Center SheerID. | All submission deliverables verified against [winter_hacks_info.md](file:///c:/Users/c9014/Downloads/winteraws/winter_hacks_info.md). |
+
+---
+
+## 4. Current Deployment & Submission Status (2026-12-20)
+
+- **GitHub Repository (Public):** https://github.com/reddam-charan-teja-reddy/festive-time-capsule (`main`)
+- **Live AWS URL (`ap-southeast-2`, Free Plan):** https://t4w6bvkhwzbqskqf.phs.lambda-web.ap-southeast-2.on.aws (`FestiveCapsuleStack`, `WebFunctionEndpoint` in `ApplicationManaged` mode; CloudFront blocked at `403` pending account verification)
+- **Live Sample Capsule:** https://t4w6bvkhwzbqskqf.phs.lambda-web.ap-southeast-2.on.aws/c/sample-winter-hearth-2026 (`SMPL26`, Demo PIN `1234`)
+- **YouTube Demo Video:** https://youtu.be/ZhUk_UKBpAQ?si=_bLSJWER1eOXBIpM
+- **Budgets & Messaging:** `FestiveCapsule-Monthly-Cost` (`$15.0 USD/month`, `HEALTHY`, `us-east-1` Budgets API); SES verified sender identity (`ap-southeast-2`); SSM `SecureString` parameters provisioned out-of-band.
+- **Verification Scope:** `npm run typecheck`, `npm run build:all`, `shared`/`web`/`infra` (`45` tests), `api` `security.unit.test.ts` (`8` tests), `local-infra` `package-api.test.ts` (`1` test), `cdk synth`, and live AWS smoke + room-privacy/ACL + 60s EventBridge Worker + SES tests passed. Docker-dependent `api`/`worker` integration suites and Playwright `test:e2e` require Docker Desktop and were not re-run after final CloudFront-free changes.

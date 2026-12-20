@@ -55,10 +55,10 @@
 - [ ] **Sample Capsule & Mobile Viewport:** Cold click *"Explore Sample Revealed Capsule"* on `/` works in `< 2s`; `390×844` mobile layout has no horizontal overflow or unreachable buttons.
 
 ### Level 5: CDK Assertions & Live `ap-southeast-2` Cloud Verification
-- [ ] **CDK Synth Assertions:** Verify single stack in `ap-southeast-2`, `MediaBucket` versioning disabled & CORS `ExposeHeaders` contains `ETag`, `CodeBucket` versioned w/ Lambda policy, `WebFunction` bare string `FunctionName`, `ApplicationManaged` default mode with `SERVE_STATIC_SPA=true` & `TRUST_XFF_RIGHTMOST=true` (and optional `enableCloudFront=true` with `IamAuth` OAC, `ApiOriginRequestPolicy`, CloudFront Function on `/*` only), KMS `Decrypt` + `GenerateDataKey*` + `DescribeKey` on roles, `WorkerFn` `5m` timeout + DLQ, zero Glacier / `Lambda@Edge` / `us-east-1` resources.
+- [x] **CDK Synth Assertions:** Verify single stack in `ap-southeast-2`, `MediaBucket` versioning disabled & CORS `ExposeHeaders` contains `ETag`, `CodeBucket` versioned w/ Lambda policy, `WebFunction` bare string `FunctionName`, `ApplicationManaged` default mode with `SERVE_STATIC_SPA=true` & `TRUST_XFF_RIGHTMOST=true` (and optional `enableCloudFront=true` with `IamAuth` OAC, `ApiOriginRequestPolicy`, CloudFront Function on `/*` only), KMS `Decrypt` + `GenerateDataKey*` + `DescribeKey` on roles, `WorkerFn` `5m` timeout + DLQ, zero Glacier / `Lambda@Edge` / `us-east-1` resources.
 - [ ] **Live Cloud Smoke (Post-`cdk deploy`):**
-  1. `GET https://<appUrl>/` (`200`, Helmet/CloudFront CSP/HSTS headers present) & `GET https://<appUrl>/api/health` (`200`).
-  2. `GET https://<appUrl>/api/demo/sample-capsule` loads & plays real S3 media.
-  3. Direct S3 URL returns `403` (and direct `*.lambda-web.ap-southeast-2.on.aws` URL returns `403` when `ENABLE_CLOUDFRONT=true`).
-  4. **60s Live AWS Canary:** Create 60s demo capsule -> upload `> 20 MB` video (verifies live S3 CORS `ETag` Multipart Upload + KMS `CompleteMultipartUpload`!) + photo + prediction + private note -> download `.ics` -> Host seals -> wait 60s -> verify EventBridge Worker CloudWatch log unlocked it + verified sandbox email arrived + Story Mode/Voting/Private Note ACLs work.
-  5. **Hackathon Demo Video Check:** `< 3:00` walkthrough cleanly demonstrates problem, zero-login UX, AWS architecture (`CloudFront`, `Lambda Web Functions`, `DynamoDB`, `S3+KMS`, `EventBridge Scheduler`, `SES`), and 60s reveal.
+  1. [x] `GET https://<appUrl>/` (`200`, Helmet CSP/HSTS headers present) & `GET https://<appUrl>/api/health` (`200`).
+  2. [x] `GET https://<appUrl>/api/demo/sample-capsule` loads & plays real S3 media.
+  3. [x] Direct S3 URL returns `403` (note: direct `*.lambda-web.ap-southeast-2.on.aws` serves public traffic in `ApplicationManaged` Free Plan default; returns `403` only when `ENABLE_CLOUDFRONT=true`).
+  4. [ ] **60s Live AWS Canary:** Live Demo 60s capsule verified `POST /uploads/presign` single-PUT S3 CORS (`ETag`), SSE `/events`, pre-unlock `403`, passcode gate + Private Note ACL isolation, `EventBridge` + `WorkerFn` auto-unlock (`67s`, `WorkerDlq=0`), and SES delivery; live `> 20 MB` multipart video canary pending browser/E2E run with Docker.
+  5. [x] **Hackathon Demo Video Check:** `< 3:00` walkthrough uploaded (`https://youtu.be/ZhUk_UKBpAQ?si=_bLSJWER1eOXBIpM`).
