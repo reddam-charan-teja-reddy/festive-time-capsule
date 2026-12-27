@@ -7,6 +7,7 @@ import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
 import { CapsuleStack } from '../lib/capsule-stack.js';
+import { CleanupStack, DEFAULT_TEARDOWN_EXPRESSION } from '../lib/cleanup-stack.js';
 
 function getTestApiBundlePath(): string {
   const realBundle = resolve(
@@ -276,5 +277,46 @@ describe('CapsuleStack CDK Assertions (ap-southeast-2, Free Plan)', () => {
         ]),
       }),
     });
+  });
+
+  it('configures CleanupStack in ap-southeast-2 with one-shot pre-expiration teardown schedule', () => {
+    const cleanupApp = new cdk.App();
+    const cleanupStack = new CleanupStack(cleanupApp, 'FestiveCapsuleCleanupStack', {
+      env: { account: '385723259321', region: 'ap-southeast-2' },
+      sesFromEmail: 'noreply@example.com',
+    });
+    const cleanupTemplate = Template.fromStack(cleanupStack);
+    expect(cleanupStack.region).toBe('ap-southeast-2');
+    expect(cleanupStack.account).toBe('385723259321');
+    expect(JSON.stringify(cleanupTemplate.toJSON())).not.toContain('us-east-1');
+
+    cleanupTemplate.hasResourceProperties('AWS::Lambda::Function', {
+      FunctionName: 'festive-capsule-cleanup',
+      Runtime: 'nodejs24.x',
+      Architectures: ['arm64'],
+      Timeout: 300,
+    });
+    cleanupTemplate.hasResourceProperties('AWS::Scheduler::ScheduleGroup', {
+      Name: 'festive-capsule-cleanup-group',
+    });
+    cleanupTemplate.hasResourceProperties('AWS::Scheduler::Schedule', {
+      Name: 'pre-expiration-teardown',
+      GroupName: 'festive-capsule-cleanup-group',
+      ScheduleExpression: DEFAULT_TEARDOWN_EXPRESSION,
+      ScheduleExpressionTimezone: 'UTC',
+      State: 'ENABLED',
+    });
+    cleanupTemplate.hasOutput('TeardownScheduleAtUtc', {
+      Value: DEFAULT_TEARDOWN_EXPRESSION,
+    });
+
+    expect(
+      () =>
+        new CleanupStack(new cdk.App(), 'BadCleanup', {
+          env: { account: '385723259321', region: 'ap-southeast-2' },
+          sesFromEmail: 'noreply@example.com',
+          scheduleExpression: 'rate(1 day)',
+        }),
+    ).toThrow(/at\(\.\.\.\)/);
   });
 });

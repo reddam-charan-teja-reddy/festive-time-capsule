@@ -66,11 +66,15 @@ npx cdk synth --profile winter-hacks
 # 3. Provision out-of-band SecureString secrets & one-time bootstrap in ap-southeast-2
 npx cdk bootstrap aws://385723259321/ap-southeast-2 --profile winter-hacks
 
-# 4. Deploy single stack (no --hotswap for final; pass $env:ENABLE_CLOUDFRONT='true' only if CloudFront verified)
-$env:ENFORCE_PROD_SECRETS='true'; $env:SES_FROM_EMAIL='<verified-email>'; npx cdk deploy --require-approval never --profile winter-hacks
+# 4. Deploy main application stack (no --hotswap for final; pass $env:ENABLE_CLOUDFRONT='true' only if CloudFront verified)
+$env:ENFORCE_PROD_SECRETS='true'; $env:SES_FROM_EMAIL='<verified-email>'; npx cdk deploy FestiveCapsuleStack --require-approval never --profile winter-hacks
+
+# 4b. (Optional) Deploy pre-expiration automatic teardown stack (ap-southeast-2)
+$env:ENFORCE_PROD_SECRETS='true'; $env:SES_FROM_EMAIL='<verified-email>'; npx cdk deploy FestiveCapsuleCleanupStack --require-approval never --profile winter-hacks
 
 # 5. Seed sample capsule against live table & media bucket (writes assets directly to media/)
 npx tsx ../scripts/seed-sample.ts --env prod --table FestiveCapsulesTable --bucket <MediaBucketName> --region ap-southeast-2
 ```
 
+- **Automated Pre-Expiration Teardown (`FestiveCapsuleCleanupStack`):** Deployed in `ap-southeast-2` with an EventBridge Scheduler one-shot job (`pre-expiration-teardown` at `2027-06-01T09:00:00` UTC, before Free Plan expiry on `2027-06-10`). Invokes `festive-capsule-cleanup` (`nodejs24.x`, `arm64`) to clear pending `festive-capsules-schedules` schedules, run `DeleteStack` on `FestiveCapsuleStack`, clean up out-of-band SSM secrets, send an SES confirmation email, and self-delete `FestiveCapsuleCleanupStack`.
 - **Rollback / Recovery:** If `WebFunctionEndpoint` ever fails during experimentation due to bad revision startup, inspect `/aws/lambda/web/festive-capsule-api` CloudWatch logs (`platform.initReport`), fix `index.js` / package, bump deployment key/version, and redeploy via `cdk deploy`.

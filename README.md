@@ -107,7 +107,9 @@ See [`docs/lld/05_AWS_INFRA_AND_DEPLOY.md`](docs/lld/05_AWS_INFRA_AND_DEPLOY.md)
    ```bash
    cd infra
    npx cdk bootstrap aws://<ACCOUNT_ID>/ap-southeast-2 --profile <aws-profile>
-   ENFORCE_PROD_SECRETS=true SES_FROM_EMAIL=<verified-email> npx cdk deploy --profile <aws-profile>
+   ENFORCE_PROD_SECRETS=true SES_FROM_EMAIL=<verified-email> npx cdk deploy FestiveCapsuleStack --profile <aws-profile>
+   # Optional: schedule automatic stack teardown before Free Plan expiration
+   ENFORCE_PROD_SECRETS=true SES_FROM_EMAIL=<verified-email> npx cdk deploy FestiveCapsuleCleanupStack --profile <aws-profile>
    ```
 4. Seed the live sample capsule:
    ```bash
